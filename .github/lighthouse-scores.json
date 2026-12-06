@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-06T20:47:37Z",
-  "commit": "5c49ad19e216109f7976065f8669f91a686775b2",
+  "timestamp": "2026-12-06T20:51:13Z",
+  "commit": "a0fdbcab44089b297f77fc6a273bf3717f4c8ee3",
   "scores": {
     "desktop": {
       "performance": 100,
@@ -9,7 +9,7 @@
       "seo": 100
     },
     "mobile": {
-      "performance": 99,
+      "performance": 98,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100
