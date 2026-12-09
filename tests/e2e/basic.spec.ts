@@ -157,3 +157,34 @@ test('should load all homepage images correctly', async ({ page }) => {
   await checkImageElements('.client-works-container picture img');
   await checkImageElements('.testimonial__author .picture img');
 });
+test('about profile picture does not overflow viewport', async ({ page }) => {
+ const widths = [320, 414, 768];
+
+ for (const width of widths) {
+  await page.setViewportSize({ width, height: 800 });
+  await page.goto(BASE_URL);
+  await page.waitForLoadState('domcontentloaded');
+  await expect(page.locator('.about__profile-picture img')).toHaveCount(1);
+
+  const imgCount = await page.locator('.about__profile-picture img').count();
+  expect(imgCount, `Expected exactly 1 .about__profile-picture img at ${width}px, found ${imgCount}`).toBe(1);
+
+  const imgBox = await page.locator('.about__profile-picture img').first().evaluate(
+   el => el.getBoundingClientRect()
+  );
+  const clientWidth = await page.evaluate(() => document.documentElement.clientWidth);
+  expect(imgBox.left, `Image left ${imgBox.left} should be >= 0 at ${width}px`).toBeGreaterThanOrEqual(0);
+  expect(imgBox.right, `Image right ${imgBox.right} should be <= ${clientWidth} at ${width}px`).toBeLessThanOrEqual(clientWidth + 0.5);
+
+  const scrollWidth = await page.evaluate(() => document.body.scrollWidth);
+  const innerWidth = await page.evaluate(() => window.innerWidth);
+  expect(scrollWidth, `body.scrollWidth ${scrollWidth} should be <= ${innerWidth + 1} at ${width}px`).toBeLessThanOrEqual(innerWidth + 1);
+
+  if (width === 768) {
+   const colBox = await page.locator('.about__profile-picture').first().evaluate(
+    el => el.getBoundingClientRect()
+   );
+   expect(imgBox.left, `Image left ${imgBox.left} should be >= column left ${colBox.left} at 768px`).toBeGreaterThanOrEqual(colBox.left);
+  }
+ }
+});

@@ -552,6 +552,24 @@ input[type="email"]::placeholder {
     min-height: 200px;
 }
 
+@media (max-width: 767.98px) {
+    .about__profile-picture {
+        width: 100vw;
+        max-width: 100vw;
+        -webkit-box-flex: 0;
+        flex: 0 0 100vw;
+        margin-left: calc(50% - 50vw);
+        margin-right: 0;
+        padding-left: 0;
+        padding-right: 0;
+    }
+    .about__profile-picture img.image-left-overflow {
+        margin-left: 0;
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
 html,
 html body {
     min-height: 100%;
@@ -837,9 +855,6 @@ textarea:focus {
     .img-clip-right-forward {
         -webkit-clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%);
         clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%);
-    }
-    .section div[class*="col-"] img.image-left-overflow {
-        margin-left: -50px;
     }
     .section div[class*="col-"] img.image-right-overflow {
         margin-right: -150px;
