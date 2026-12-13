@@ -2,6 +2,19 @@
 
 This documentation tracks changes across versions, including new features, improvements, and breaking changes.
 
+## v1.14.4
+
+### Maintenance
+
+- Dependencies: update development dependencies (`js-yaml` 5.5.0 → 5.5.1, `@playwright/test` 1.65.1 → 1.65.2, `@types/node` 26.6.6 → 26.6.12) (#717, #718, #719)
+
+## v1.14.3
+
+### Accessibility
+
+- Homepage projects: the images use the project title as alt text, so screen readers announce which picture each lightbox button opens (#706)
+- Newsletter section: links in the black band, such as a privacy policy link in the note, use the band's text colour and an underline, so they meet WCAG AA contrast whatever the site's primary colour is (#707)
+
 ## v1.14.2
 
 ### Bug fixes
