@@ -2,6 +2,12 @@
 
 This documentation tracks changes across versions, including new features, improvements, and breaking changes.
 
+## v1.14.4
+
+### Maintenance
+
+- Dependencies: update development dependencies (`js-yaml` 5.5.0 → 5.5.1, `@playwright/test` 1.65.1 → 1.65.2, `@types/node` 26.6.6 → 26.6.12) (#717, #718, #719)
+
 ## v1.14.3
 
 ### Accessibility
