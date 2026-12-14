@@ -96,7 +96,9 @@ jobs:
   update-demo:
     needs: check-dependabot
     # Skip for fork PRs: PRIVATE_TOKEN_GITHUB is unavailable in pull_request context for forks.
-    # External contributor PRs are handled by update-demo-pr-external.yml instead.
+    # Fork PRs get no automatic demo preview since update-demo-pr-external.yml's
+    # pull_request_target trigger was retired (GitHub blocks that event by default in public
+    # repositories since 2026-12-02). Restore both halves together if it is re-enabled.
     # Skip on PR close: there's nothing to preview anymore, see cleanup-demo-preview.
     if: github.event_name == 'pull_request' && needs.check-dependabot.outputs.should-run == 'true' && !github.event.pull_request.head.repo.fork && github.event.action != 'closed'
     env:

@@ -13,9 +13,19 @@ permissions:
   actions: write
 
 ## This will open a PR which will open a vercel preview URL in the demo site
+##
+## NOTE (2026-12-14): the `pull_request_target` trigger has been removed. GitHub blocks that
+## event by default in public repositories from 2026-12-02 unless an Actions event policy
+## allows it, and a refused run ends in `startup_failure` with zero jobs and no check runs.
+## That painted a red check on every Dependabot PR (24 such runs from 2026-12-04) while the
+## in-repo preview pipeline (`update-demo-pr.yml`) stayed green on the very same branches.
+##
+## The only thing this workflow uniquely served was *fork* PRs — every PR this repository has
+## ever received was opened from `zetxek` itself, and `update-demo-pr.yml` skips forks and
+## handles all in-repo PRs including Dependabot's. To restore automatic external-PR previews,
+## allow `pull_request_target` in the repository/org Actions event policy and re-add
+## `pull_request_target: {types: [labeled]}` here (with the `safe to test` label gate below).
 on:
-  pull_request_target:
-    types: [labeled]
   workflow_dispatch:
 
 jobs:
