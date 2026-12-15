@@ -78,7 +78,7 @@
               </div>
             </div>
             <div class="experience__description d-none d-print-block">
-              {{ if $isPageContent }}<h2>{{ .Params.title }}</h2>{{ else }}<h3>{{ .Params.title }}</h3>{{ end }}
+              {{ if $isPageContent }}<h2>{{ .Title }}</h2>{{ else }}<h3>{{ .Title }}</h3>{{ end }}
               {{ .Content | safeHTML | transform.Plainify }}
             </div>
           </div>
