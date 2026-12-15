@@ -2,6 +2,17 @@
 
 This documentation tracks changes across versions, including new features, improvements, and breaking changes.
 
+## v1.14.5
+
+### Bug fixes
+
+- About section: the profile picture stays inside the viewport on phones and at the 768px breakpoint, so no part of it is clipped out of reach (#716)
+- Templates read `title`, `description` and `lastmod` through the Page methods (`.Title`, `.Description`, `.Lastmod`) instead of `.Params`, so Hugo 0.169+ no longer prints deprecation warnings on every build (#723)
+
+### Maintenance
+
+- CI: the fork-PR demo preview workflow no longer uses the `pull_request_target` trigger, which GitHub now blocks by default and which put a failed check on every Dependabot PR (#722)
+
 ## v1.14.4
 
 ### Maintenance
