@@ -47,7 +47,7 @@
         <div class="clients">
           {{ range $clients }}
           <div class="clients__item">
-            <a href="{{ .Params.link }}" aria-label="Link to the client site for {{ .Params.title }} (opens in a new window)" target="_blank">
+            <a href="{{ .Params.link }}" aria-label="Link to the client site for {{ .Title }} (opens in a new window)" target="_blank">
 
               {{ partial "lazypicture" (dict "src" .Params.logo.src "scale" .Params.logo.scale "class" "portfolio-project img-responsive")}}
             </a>
@@ -66,7 +66,7 @@
     >
       {{ if $is_even }}
       <div class="col-12 col-md-5 mt-4 mt-md-0 my-md-auto even">
-        <h3>{{ .Params.title }}</h3>
+        <h3>{{ .Title }}</h3>
         <div class="lead">
           {{ .Page.Content }}
         </div>
@@ -77,16 +77,16 @@
       <div class="col-12 col-md-7 pl-md-0 text-right">
 
 
-        {{ partial "lazypicture" (dict "src" .Params.image.src "scale" .Params.image.scale "class" "picture-works even" "alt" .Params.title)}}
+        {{ partial "lazypicture" (dict "src" .Params.image.src "scale" .Params.image.scale "class" "picture-works even" "alt" .Title)}}
 
       </div>
       {{ else }}
       <div class="col-12 col-md-7 pl-md-0 text-right not-even">
 
-        {{ partial "lazypicture" (dict "src" .Params.image.src "scale" .Params.image.scale "class" "picture-works odd" "alt" .Params.title)}}
+        {{ partial "lazypicture" (dict "src" .Params.image.src "scale" .Params.image.scale "class" "picture-works odd" "alt" .Title)}}
       </div>
       <div class="col-12 col-md-5 mt-4 mt-md-0 my-md-auto">
-        <h3>{{ .Params.title }}</h3>
+        <h3>{{ .Title }}</h3>
         <div class="lead">
           {{ .Page.Content }}
         </div>
