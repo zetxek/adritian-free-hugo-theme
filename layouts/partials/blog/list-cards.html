@@ -17,8 +17,8 @@
           <h1 id="blog-list-title" class="mb-3">{{ .Title }}</h1>
           {{ if .Content }}
             <div class="lead blog-intro-copy">{{ .Content }}</div>
-          {{ else if .Params.description }}
-            <p class="lead blog-intro-copy">{{ .Params.description }}</p>
+          {{ else if .Description }}
+            <p class="lead blog-intro-copy">{{ .Description }}</p>
           {{ end }}
         </div>
         <div class="col-12 col-lg-5">
