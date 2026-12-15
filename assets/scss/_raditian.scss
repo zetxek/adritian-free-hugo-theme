@@ -538,12 +538,6 @@ input[type="email"]::placeholder {
 }
 
 .about__profile-picture {
-    -webkit-box-flex: 0;
-    flex: 0 0 calc(100% + 80px);
-    max-width: calc(100% + 80px);
-    width: calc(100% + 80px);
-    margin-left: -40px;
-    margin-right: -40px;
     margin-top: 40px;
 }
 
