@@ -187,3 +187,22 @@ test('about profile picture does not overflow viewport', async ({ page }) => {
     }
   }
 });
+
+for (const width of [375, 1280]) {
+  test(`oval profile image keeps its shape and fits the screen at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(BASE_URL);
+
+    // The demo homepage uses the default shape, so apply the class that
+    // imgShape="oval" renders and check the theme's stylesheet.
+    const image = page.locator('.showcase-section .profile-image img').first();
+    await image.evaluate((el) => el.closest('.profile-image')!.classList.add('profile-image--oval'));
+
+    await expect(image).toHaveCSS('border-radius', '50%');
+    const box = (await image.boundingBox())!;
+    expect(box.height / box.width).toBeCloseTo(1.5, 1);
+    expect(box.width).toBeLessThanOrEqual(320);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+  });
+}
