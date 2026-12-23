@@ -1571,7 +1571,7 @@ a.nav-link::after {
 
 /* imgShape variants for profile image */
 .profile-image--circle picture,
-.profile-image--circle img {
+.profile-image.profile-image--circle img {
     border-radius: 50%;
     overflow: hidden;
     aspect-ratio: 1;
