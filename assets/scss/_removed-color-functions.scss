@@ -5,9 +5,18 @@
 // minimum Hugo version is 0.170.
 @use "sass:color";
 @use "sass:math";
+@use "sass:meta";
 
-@function red($color) { @return math.round(color.channel($color, "red", $space: rgb)); }
-@function green($color) { @return math.round(color.channel($color, "green", $space: rgb)); }
-@function blue($color) { @return math.round(color.channel($color, "blue", $space: rgb)); }
-@function lighten($color, $amount) { @return color.adjust($color, $lightness: $amount, $space: hsl); }
-@function darken($color, $amount) { @return color.adjust($color, $lightness: -$amount, $space: hsl); }
+// Dart Sass 1.79 added color.channel(). Older versions have color.red() and friends instead.
+@function -rgb-channel($color, $name) {
+  @if meta.function-exists("channel", "color") {
+    @return math.round(color.channel($color, $name, $space: rgb));
+  }
+  @return meta.call(meta.get-function($name, $module: "color"), $color);
+}
+
+@function red($color) { @return -rgb-channel($color, "red"); }
+@function green($color) { @return -rgb-channel($color, "green"); }
+@function blue($color) { @return -rgb-channel($color, "blue"); }
+@function lighten($color, $amount) { @return color.adjust($color, $lightness: $amount); }
+@function darken($color, $amount) { @return color.adjust($color, $lightness: -$amount); }

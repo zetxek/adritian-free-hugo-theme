@@ -68,6 +68,43 @@ jobs:
       - name: Run script guards
         run: npm run test:scripts
 
+  # The other jobs use the HUGO_VERSION variable, which can be a version that still has LibSass.
+  # This one always compiles the styles with Dart Sass: 1.77.8 has the old color functions only,
+  # and 2.x has the new ones only.
+  build-dart-sass:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dart-sass: ['1.77.8', '2.3.0']
+    env:
+      HUGO_VERSION: 0.173.0
+      DART_SASS_VERSION: ${{ matrix.dart-sass }}
+    steps:
+      - name: Install Hugo and Dart Sass
+        run: |
+          mkdir -p "${RUNNER_TEMP}/hugo"
+          curl -fsSL "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz" \
+            | tar -xz -C "${RUNNER_TEMP}/hugo" hugo
+          curl -fsSL "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz" \
+            | tar -xz -C "${RUNNER_TEMP}"
+          echo "${RUNNER_TEMP}/hugo" >> "${GITHUB_PATH}"
+          echo "${RUNNER_TEMP}/dart-sass" >> "${GITHUB_PATH}"
+
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the example site
+        run: hugo --source exampleSite --themesDir ../..
+
   # Test with no menus
   test-no-menus:
     runs-on: ubuntu-latest

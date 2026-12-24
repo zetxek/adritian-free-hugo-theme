@@ -96,6 +96,12 @@ The theme requires Hugo version `0.163.0` or newer (extended version). If you ge
 > **Hugo 0.170.0 and newer need Dart Sass.** Hugo 0.170.0 removed the `extended` edition and LibSass. The theme compiles SCSS with `css.Sass`, so the build fails with `no Dart Sass binary found in $PATH` unless you [install Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) (for example `brew install sass/sass/sass`, or the release archive in CI). On Hugo 0.163.0–0.169.x, the `extended` edition is still enough.
 >
 > Dart Sass 1.x and 2.x both work. Theme versions up to `v1.14.5` only build with 1.x: on 2.x they stop with `Undefined operation "red(...) > 0"`.
+>
+> If your site has its own copy of `adritian.scss`, or another stylesheet that imports Bootstrap, add this line before its other imports so that it also builds with 2.x:
+>
+> ```
+> {{ if ge hugo.Version "0.170.0" }}@import "removed-color-functions";{{ end }}
+> ```
 
 > **Note:** the multilingual config in `exampleSite/hugo.toml` (`direction`, `label`, `locale` per language) uses key names Hugo introduced in `v0.158.0`. On older Hugo versions these keys are silently ignored rather than raising an error, which shows up as missing language labels and incorrect `dir`/RTL rendering — so if you copy that config, make sure you're on `0.158.0`+.
 
