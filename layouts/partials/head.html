@@ -148,6 +148,12 @@
   </noscript>
   {{- end }}
 {{- end }}
+{{/* Bootstrap 5.3 and the theme's SCSS still use syntax that Dart Sass (required
+     from Hugo 0.170) reports as deprecated. It cannot be replaced while the theme
+     also supports LibSass (Hugo 0.163-0.169 extended), which lacks the new syntax
+     and ignores this option. Without it, every build prints dozens of warnings
+     that site owners can do nothing about. */}}
+{{- $sassOptions := dict "silenceDeprecations" (slice "import" "global-builtin" "color-functions" "if-function") }}
 {{- range .Site.Params.plugins.scss }}
   {{- $scss := resources.Get .URL }}
   {{- $style := false }}
@@ -155,9 +161,9 @@
     {{/* Inject color scheme values into SCSS before compilation */}}
     {{- $scss = $scss | resources.ExecuteAsTemplate (printf "scss/%s-%s" $schemeName (path.Base .URL)) (dict "scheme" $scheme) }}
     {{- if hugo.IsProduction }}
-      {{- $style = $scss | css.Sass | resources.Minify | resources.Fingerprint }}
+      {{- $style = $scss | css.Sass $sassOptions | resources.Minify | resources.Fingerprint }}
     {{- else }}
-      {{- $style = $scss | css.Sass }}
+      {{- $style = $scss | css.Sass $sassOptions }}
     {{- end }}
   {{- else }}
     {{- warnf "SCSS file not found: %s" .URL }}
@@ -181,10 +187,10 @@
     {{- range $name, $schemeData := hugo.Data.colorSchemes }}
       {{- $overrideScss := $overrideTpl | resources.ExecuteAsTemplate (printf "scss/scheme-override-%s.scss" $name) (dict "scheme" $schemeData "name" $name) }}
       {{- if not hugo.IsProduction }}
-        {{- $overrideCss := $overrideScss | css.Sass }}
+        {{- $overrideCss := $overrideScss | css.Sass $sassOptions }}
         <link rel="stylesheet" href="{{ $overrideCss.RelPermalink }}" data-color-scheme="{{ $name }}" disabled />
       {{- else }}
-        {{- $overrideCss := $overrideScss | css.Sass | resources.Minify | resources.Fingerprint }}
+        {{- $overrideCss := $overrideScss | css.Sass $sassOptions | resources.Minify | resources.Fingerprint }}
         <link rel="stylesheet" href="{{ $overrideCss.RelPermalink }}" data-color-scheme="{{ $name }}" disabled integrity="{{ $overrideCss.Data.Integrity }}" crossorigin="anonymous" />
       {{- end }}
     {{- end }}

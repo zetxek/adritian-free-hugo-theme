@@ -1571,10 +1571,19 @@ a.nav-link::after {
 
 /* imgShape variants for profile image */
 .profile-image--circle picture,
-.profile-image--circle img {
+.profile-image.profile-image--circle img {
     border-radius: 50%;
     overflow: hidden;
     aspect-ratio: 1;
+    object-fit: cover;
+}
+
+/* Portrait ellipse, capped in width because it is 1.5 times as tall as it is
+   wide. Sites can change both values from their own custom.css. */
+.profile-image.profile-image--oval img {
+    border-radius: 50%;
+    width: var(--profile-image-oval-width, 20rem);
+    aspect-ratio: var(--profile-image-oval-ratio, 2 / 3);
     object-fit: cover;
 }
 
