@@ -1,0 +1,13 @@
+// Dart Sass 2.0 removed these global functions, but Bootstrap 5.3 and this theme call them.
+// A function defined here is also visible in the files imported after it, so nothing has to be
+// patched. Only import this file with Dart Sass (Hugo 0.170+): LibSass has no "sass:color", and
+// still has the functions. It can go once Bootstrap no longer uses them and the theme's
+// minimum Hugo version is 0.170.
+@use "sass:color";
+@use "sass:math";
+
+@function red($color) { @return math.round(color.channel($color, "red", $space: rgb)); }
+@function green($color) { @return math.round(color.channel($color, "green", $space: rgb)); }
+@function blue($color) { @return math.round(color.channel($color, "blue", $space: rgb)); }
+@function lighten($color, $amount) { @return color.adjust($color, $lightness: $amount, $space: hsl); }
+@function darken($color, $amount) { @return color.adjust($color, $lightness: -$amount, $space: hsl); }

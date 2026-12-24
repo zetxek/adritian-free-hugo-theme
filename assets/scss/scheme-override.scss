@@ -9,6 +9,7 @@
   {{- errorf "Invalid dark color value for scheme '%s' in data/colorSchemes.yaml: %s. Must be a hex code (e.g., #FFFFFF)." .name .scheme.dark }}
 {{- end }}
 
+{{ if ge hugo.Version "0.170.0" }}@import "removed-color-functions";{{ end }}
 $base-color: {{ .scheme.light }};
 $dark-primary: {{ .scheme.dark }};
 

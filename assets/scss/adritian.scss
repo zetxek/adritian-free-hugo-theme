@@ -3,6 +3,7 @@
 {{ if .scheme }}$base-color: {{ .scheme.light }};
 $dark-primary: {{ .scheme.dark }};{{ end }}
 
+{{ if ge hugo.Version "0.170.0" }}@import "removed-color-functions";{{ end }}
 @import "variables";
 @import "theme-init";
 
