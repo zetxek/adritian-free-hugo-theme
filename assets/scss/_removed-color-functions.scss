@@ -8,15 +8,21 @@
 @use "sass:meta";
 
 // Dart Sass 1.79 added color.channel(). Older versions have color.red() and friends instead.
-@function -rgb-channel($color, $name) {
+@function -channel($color, $name, $space) {
   @if meta.function-exists("channel", "color") {
-    @return math.round(color.channel($color, $name, $space: rgb));
+    @return color.channel($color, $name, $space: $space);
   }
   @return meta.call(meta.get-function($name, $module: "color"), $color);
 }
 
-@function red($color) { @return -rgb-channel($color, "red"); }
-@function green($color) { @return -rgb-channel($color, "green"); }
-@function blue($color) { @return -rgb-channel($color, "blue"); }
-@function lighten($color, $amount) { @return color.adjust($color, $lightness: $amount); }
-@function darken($color, $amount) { @return color.adjust($color, $lightness: -$amount); }
+// The removed functions kept the lightness between 0% and 100%. color.adjust() does not.
+@function -add-lightness($color, $amount) {
+  $lightness: -channel($color, "lightness", hsl);
+  @return color.adjust($color, $lightness: math.clamp(0%, $lightness + $amount, 100%) - $lightness);
+}
+
+@function red($color) { @return math.round(-channel($color, "red", rgb)); }
+@function green($color) { @return math.round(-channel($color, "green", rgb)); }
+@function blue($color) { @return math.round(-channel($color, "blue", rgb)); }
+@function lighten($color, $amount) { @return -add-lightness($color, $amount); }
+@function darken($color, $amount) { @return -add-lightness($color, -$amount); }
