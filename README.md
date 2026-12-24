@@ -94,6 +94,8 @@ As a pre-requirement, you will need Hugo set up and running. You can follow [the
 The theme requires Hugo version `0.163.0` or newer (extended version). If you get errors regarding missing functionalities, check if you have the latest version of Hugo available.
 
 > **Hugo 0.170.0 and newer need Dart Sass.** Hugo 0.170.0 removed the `extended` edition and LibSass. The theme compiles SCSS with `css.Sass`, so the build fails with `no Dart Sass binary found in $PATH` unless you [install Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) (for example `brew install sass/sass/sass`, or the release archive in CI). On Hugo 0.163.0–0.169.x, the `extended` edition is still enough.
+>
+> **Use Dart Sass 1.x, not 2.x.** Dart Sass 2.0 (December 2026) removed global functions that Bootstrap 5.3 calls, so the build fails with `Undefined operation "red(...) > 0"`. `brew install sass/sass/sass` now installs 2.x. Until Bootstrap supports it, take [Dart Sass 1.109.0](https://github.com/sass/dart-sass/releases/tag/1.109.0) from the release archive.
 
 > **Note:** the multilingual config in `exampleSite/hugo.toml` (`direction`, `label`, `locale` per language) uses key names Hugo introduced in `v0.158.0`. On older Hugo versions these keys are silently ignored rather than raising an error, which shows up as missing language labels and incorrect `dir`/RTL rendering — so if you copy that config, make sure you're on `0.158.0`+.
 
@@ -184,7 +186,7 @@ Following the initial setup instructions you will get a "ready-to-use" version o
 The theme includes a dedicated Technical Skills showcase section that allows you to visually display your skills with progress bars and categorization:
 
 - Create a `/skills` section in your site with customizable skill categories
-- Each skill can include name, proficiency level, years of experience, and description
+- Each skill has a name and, if you want, a proficiency level, years of experience and a description. What you leave out is not shown
 - Visual skill bars automatically use your theme's primary color
 - Full dark mode support with appropriate contrast
 - Responsive design for all device sizes
