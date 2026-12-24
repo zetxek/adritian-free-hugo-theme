@@ -80,6 +80,7 @@ jobs:
             # Hugo 0.170.0+ dropped LibSass: css.Sass needs a Dart Sass binary on PATH.
             - name: Install Dart Sass
               env:
+                # The example site workflow uses Dart Sass 2, so this one covers 1.x
                 DART_SASS_VERSION: 1.108.2
               run: |
                 curl -sSL -o "${RUNNER_TEMP}/dart-sass.tar.gz" \

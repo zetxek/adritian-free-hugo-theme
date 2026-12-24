@@ -1,0 +1,28 @@
+// Dart Sass 2.0 removed these global functions, but Bootstrap 5.3 and this theme call them.
+// A function defined here is also visible in the files imported after it, so nothing has to be
+// patched. Only import this file with Dart Sass (Hugo 0.170+): LibSass has no "sass:color", and
+// still has the functions. It can go once Bootstrap no longer uses them and the theme's
+// minimum Hugo version is 0.170.
+@use "sass:color";
+@use "sass:math";
+@use "sass:meta";
+
+// Dart Sass 1.79 added color.channel(). Older versions have color.red() and friends instead.
+@function -channel($color, $name, $space) {
+  @if meta.function-exists("channel", "color") {
+    @return color.channel($color, $name, $space: $space);
+  }
+  @return meta.call(meta.get-function($name, $module: "color"), $color);
+}
+
+// The removed functions kept the lightness between 0% and 100%. color.adjust() does not.
+@function -add-lightness($color, $amount) {
+  $lightness: -channel($color, "lightness", hsl);
+  @return color.adjust($color, $lightness: math.clamp(0%, $lightness + $amount, 100%) - $lightness);
+}
+
+@function red($color) { @return math.round(-channel($color, "red", rgb)); }
+@function green($color) { @return math.round(-channel($color, "green", rgb)); }
+@function blue($color) { @return math.round(-channel($color, "blue", rgb)); }
+@function lighten($color, $amount) { @return -add-lightness($color, $amount); }
+@function darken($color, $amount) { @return -add-lightness($color, -$amount); }
