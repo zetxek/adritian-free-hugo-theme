@@ -161,6 +161,66 @@ function firstHeadingText(html) {
   return null;
 }
 
+// --- Taxonomy cards in a site that actually uses categories ------------------
+//
+// The exampleSite declares `category = "categories"`, but no content file sets
+// `categories:`, so `/categories/` renders no cards there and the walk above
+// can never reach the categories branch of `layouts/_default/terms.html`. That
+// branch rendered its card titles as `<h3 class="card-title h5">` directly
+// under the page's `<h1>` (a heading-order skip) while the sibling `series`
+// branch had already been moved to `<h2>`. Build a throwaway site that does use
+// a category and apply the same no-skip rule to its `/categories/` page.
+const CATEGORY_CARD_RE = /<h([1-6])\b[^>]*class=["']?card-title/gi;
+
+function buildCategoryListPage() {
+ const tmpSite = fs.mkdtempSync(path.join(os.tmpdir(), 'heading-order-categories-'));
+ const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'heading-order-categories-out-'));
+ const tmpResources = fs.mkdtempSync(path.join(os.tmpdir(), 'heading-order-categories-resources-'));
+ try {
+ fs.writeFileSync(
+ path.join(tmpSite, 'hugo.toml'),
+ [
+ "baseURL = 'http://localhost/'",
+ "languageCode = 'en-us'",
+ "title = 'Heading Order Categories Test'",
+ `theme = '${path.basename(themeDir)}'`,
+ '',
+ ].join('\n'),
+ );
+ fs.mkdirSync(path.join(tmpSite, 'content', 'blog'), { recursive: true });
+ fs.writeFileSync(
+ path.join(tmpSite, 'content', 'blog', 'a-post.md'),
+ ['---', 'title: A Post', 'date: 2026-01-01', 'categories: ["Guides"]', '---', '', 'Body.', ''].join('\n'),
+ );
+ const built = spawnSync(
+ 'hugo',
+ ['--themesDir', path.join(themeDir, '..'), '--destination', outDir, '--quiet'],
+ {
+ encoding: 'utf8',
+ cwd: tmpSite,
+ env: { ...process.env, HUGO_RESOURCEDIR: tmpResources, HUGO_BUILD_WRITESTATS: 'false' },
+ },
+ );
+ assert.strictEqual(
+ built.status,
+ 0,
+ `hugo build of the categories temp site failed (exit ${built.status}).\n` +
+ `stdout: ${built.stdout}\nstderr: ${built.stderr}`,
+ );
+ const page = path.join(outDir, 'categories', 'index.html');
+ assert.ok(
+ fs.existsSync(page),
+ 'Expected the categories temp site to build /categories/index.html — a broken ' +
+ 'theme name / build could silently turn this check into a no-op.',
+ );
+ return fs.readFileSync(page, 'utf8');
+ } finally {
+ fs.rmSync(tmpSite, { recursive: true, force: true });
+ fs.rmSync(outDir, { recursive: true, force: true });
+ fs.rmSync(tmpResources, { recursive: true, force: true });
+ }
+}
+
 const destDir = fs.mkdtempSync(path.join(os.tmpdir(), 'heading-order-out-'));
 const resourceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'heading-order-resources-'));
 
@@ -245,9 +305,28 @@ try {
  `locale's name for the taxonomy:\n${taxonomyFailures.join('\n')}`,
  );
 
+ // The categories list page, in a site that actually uses categories
+ // (buildCategoryListPage above — the exampleSite has no categories, so this
+ // branch of terms.html is only reachable through that temp site).
+ const categoryHtml = buildCategoryListPage();
+ const categoryCardLevels = [...categoryHtml.matchAll(CATEGORY_CARD_RE)].map((m) => Number(m[1]));
+ assert.ok(
+ categoryCardLevels.length >= 1,
+ 'Expected the /categories/ list page to render at least one card heading — a broken ' +
+ 'temp site or theme name would silently turn this check into a no-op.',
+ );
+ const categorySkips = findSkips(categoryHtml);
+ assert.strictEqual(
+ categorySkips.length,
+ 0,
+ 'The /categories/ list page skips a heading level (the category card titles must sit one ' +
+ 'level below the page <h1>):\n' +
+ categorySkips.map(({ from, to }) => ` h${from.level} "${from.text}" -> h${to.level} "${to.text}"`).join('\n'),
+ );
+
  console.log(
  `✅ heading-order test passed (${scanned} pages scanned, no heading level skipped, ` +
- `${taxonomyChecked} taxonomy list pages localized)`,
+ `${taxonomyChecked} taxonomy list pages localized, categories list page clean)`,
  );
 } finally {
   fs.rmSync(destDir, { recursive: true, force: true });
