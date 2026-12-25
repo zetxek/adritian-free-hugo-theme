@@ -73,7 +73,7 @@ target = "assets/css/bootstrap-print.css"
 title = 'Adritian Demo'
 description = 'Adritian Demo — a high performance Hugo theme'
 images = ['/img/og-img.png']
-themeColor = '#478079'
+themeColor = '#41766f'
 
 # Header logo text. Optional — falls back to .Site.Title when unset.
 # Useful when your SEO/page `title` (long, keyword-rich) should differ

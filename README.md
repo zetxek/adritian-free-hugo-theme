@@ -205,7 +205,7 @@ You can override any individual path via `params.favicons`, or drop your own fil
 `static/` directory using the same paths. Uncommenting any of the override lines below disables
 that generated asset and uses the static file at that path (or an absolute URL) instead. The
 manifest is generated using your site title and the `params.themeColor` value (falling back to
-`#478079`).
+`#41766f`).
 
 ```toml
 [params.favicons]
@@ -231,7 +231,7 @@ The theme ships with 7 named color schemes that change the primary accent color 
 
 | Scheme | Light color | Dark color | Vibe |
 |--------|-------------|------------|------|
-| `default` | `#478079` | `#66b2a9` | Current look — teal |
+| `default` | `#41766f` | `#66b2a9` | Current look — teal |
 | `ocean` | `#1a6b8a` | `#4db8d4` | Blues and teals |
 | `forest` | `#2d7a3f` | `#5cb85c` | Greens, earthy tones |
 | `rose` | `#b5495b` | `#e07689` | Warm pinks and reds |

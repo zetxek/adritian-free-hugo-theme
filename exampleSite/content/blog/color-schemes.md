@@ -35,7 +35,7 @@ The original teal palette the theme ships with.
 
 | Mode | Color |
 |------|-------|
-| Light | `#478079` |
+| Light | `#41766f` |
 | Dark | `#66b2a9` |
 
 ---

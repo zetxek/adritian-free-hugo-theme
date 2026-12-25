@@ -13,7 +13,7 @@
   {{- $schemeName = "default" -}}
   {{- $scheme = index hugo.Data.colorSchemes "default" -}}
 {{- end -}}
-{{- $themeColor := .Site.Params.themeColor | default (cond (ne $scheme nil) $scheme.light "#478079") -}}
+{{- $themeColor := .Site.Params.themeColor | default (cond (ne $scheme nil) $scheme.light "#41766f") -}}
 <meta name="theme-color" content="{{ $themeColor }}" />
 {{ partial "head-favicons.html" . }}
 
