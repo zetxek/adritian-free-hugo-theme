@@ -343,11 +343,19 @@ li.dropdown-item.choice a {
 }
 
 html[data-bs-theme="dark"] {
-  #dark-toggle {
-    span.dark {
-      display: none;
-    }
-  }
+ // Dark-mode links use the dark primary: the base `a { color: $base-color }` rule above
+ // would otherwise keep the light primary (#41766f → 3.42:1 on #181818, below AA).
+ // Scheme-scoped overrides are more specific and still win when a colour scheme is active.
+ a {
+ color: $dark-primary;
+ &:hover { color: $dark-primary; }
+ }
+
+ #dark-toggle {
+ span.dark {
+ display: none;
+ }
+ }
 
 }
 

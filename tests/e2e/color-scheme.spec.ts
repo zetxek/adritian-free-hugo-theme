@@ -234,3 +234,67 @@ test.describe('Color scheme shortcode', () => {
     await expect(btn).toHaveAttribute('aria-expanded', 'true');
   });
 });
+
+test.describe('Link contrast in dark mode', () => {
+ // The base `a { color: $base-color }` rule pins the *light* primary, and the
+ // scheme-scoped dark block only fixed `a:hover` — so in-content links kept
+ // #41766f (#41766f on #181818 = 3.42:1) in dark mode, below the 4.5:1 AA floor.
+ // `data-color-scheme` is only set when a scheme is stored, so both paths are
+ // exercised: with and without a scheme active.
+ const measureLinks = (selector: string) => {
+  const parse = (str: string) => {
+   const m = str.match(/rgba?\(([^)]+)\)/);
+   if (!m) return null;
+   const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+   return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+  };
+  const ch = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const lum = (c: any) => 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+  const blend = (f: any, b: any) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
+  const bgOf = (el: any) => {
+   const layers: any[] = [];
+   for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    const c = parse(getComputedStyle(n).backgroundColor);
+    if (!c || c.a === 0) continue;
+    layers.push(c);
+    if (c.a === 1) break;
+   }
+   return layers.reverse().reduce((b, l) => blend(l, b), { r: 255, g: 255, b: 255, a: 1 });
+  };
+  return Array.from(document.querySelectorAll(selector)).map((el: any) => {
+   const cs = getComputedStyle(el);
+   const fg = parse(cs.color) as any;
+   fg.a *= parseFloat(cs.opacity);
+   const bg = bgOf(el);
+   const ink = blend(fg, bg);
+   const [hi, lo] = [lum(ink), lum(bg)].sort((x, y) => y - x);
+   return Math.round(((hi + 0.05) / (lo + 0.05)) * 1000) / 1000;
+  });
+ };
+ const CASES = [
+  { label: 'light (no scheme)', theme: 'light', scheme: null },
+  { label: 'dark (no scheme)', theme: 'dark', scheme: null },
+  { label: 'dark (scheme active)', theme: 'dark', scheme: 'default' },
+ ];
+ for (const c of CASES) {
+  test(`in-content links clear WCAG AA text contrast — ${c.label}`, async ({ page }) => {
+   await page.addInitScript((s) => {
+    try {
+     localStorage.setItem('theme', s.theme);
+     if (s.scheme) localStorage.setItem('colorScheme', s.scheme); else localStorage.removeItem('colorScheme');
+    } catch (e) { /* ignore */ }
+   }, c);
+   await page.goto(`${BASE_URL}/blog/icons/`);
+   await page.waitForTimeout(300);
+   // Count first so a wrong selector cannot pass as a no-op.
+   const links = page.locator('.post-content a');
+   expect(await links.count()).toBeGreaterThan(0);
+   expect(await page.evaluate(() => document.documentElement.getAttribute('data-bs-theme'))).toBe(c.theme);
+   const ratios = await page.evaluate(measureLinks, '.post-content a');
+   expect(ratios.length).toBeGreaterThan(0);
+   for (const ratio of ratios) {
+    expect(ratio, `.post-content a contrast in ${c.label}`).toBeGreaterThanOrEqual(4.5);
+   }
+  });
+ }
+});
