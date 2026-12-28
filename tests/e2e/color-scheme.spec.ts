@@ -298,3 +298,62 @@ test.describe('Link contrast in dark mode', () => {
   });
  }
 });
+
+test.describe('Button hover contrast in dark mode', () => {
+ // Dark-mode link rules must not clobber Bootstrap's button variants: a blanket
+ // `a:hover` repainted `.btn-outline-primary` with the dark primary while the
+ // button still had its own primary *fill* underneath — #66b2a9 on #41766f is
+ // ~2.1:1, below the 4.5:1 AA floor, and axe cannot see it (it measures the
+ // resting state only). Bootstrap already ships the correct hover colours
+ // (white on the fill), so the dark link rules exclude `.btn`.
+ const measure = (selector: string) => {
+ const parse = (str: string) => {
+ const m = str.match(/rgba?\(([^)]+)\)/);
+ if (!m) return null;
+ const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+ return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+ };
+ const ch = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+ const lum = (c: any) => 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+ const blend = (f: any, b: any) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
+ const el = document.querySelector(selector) as HTMLElement | null;
+ if (!el) return null;
+ const cs = getComputedStyle(el);
+ const fg = parse(cs.color) as any;
+ fg.a *= parseFloat(cs.opacity);
+ const layers: any[] = [];
+ for (let n: any = el; n && n.nodeType === 1; n = n.parentElement) {
+ const c = parse(getComputedStyle(n).backgroundColor);
+ if (!c || c.a === 0) continue;
+ layers.push(c);
+ if (c.a === 1) break;
+ }
+ const bg = layers.reverse().reduce((b, l) => blend(l, b), { r: 255, g: 255, b: 255, a: 1 });
+ const ink = blend(fg, bg);
+ const [hi, lo] = [lum(ink), lum(bg)].sort((x, y) => y - x);
+ return Math.round(((hi + 0.05) / (lo + 0.05)) * 1000) / 1000;
+ };
+
+ test('outline button clears AA at rest and on hover — dark', async ({ page }) => {
+ await page.addInitScript(() => {
+ try {
+ localStorage.setItem('theme', 'dark');
+ localStorage.removeItem('colorScheme');
+ } catch (e) { /* ignore */ }
+ });
+ await page.goto(`${BASE_URL}/projects/radity-finance-uikit/`);
+ await page.waitForTimeout(300);
+ expect(await page.evaluate(() => document.documentElement.getAttribute('data-bs-theme'))).toBe('dark');
+ // Count first so a missing button cannot pass as a no-op.
+ const btn = page.locator('a.btn-outline-primary').first();
+ expect(await page.locator('a.btn-outline-primary').count()).toBeGreaterThan(0);
+ const atRest = await page.evaluate(measure, 'a.btn-outline-primary');
+ expect(atRest, 'outline button contrast at rest (dark)').not.toBeNull();
+ expect(atRest as number, 'outline button contrast at rest (dark)').toBeGreaterThanOrEqual(4.5);
+ await btn.hover();
+ await page.waitForTimeout(200);
+ const hovered = await page.evaluate(measure, 'a.btn-outline-primary');
+ expect(hovered, 'outline button contrast on hover (dark)').not.toBeNull();
+ expect(hovered as number, 'outline button contrast on hover (dark)').toBeGreaterThanOrEqual(4.5);
+ });
+});

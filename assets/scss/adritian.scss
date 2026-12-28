@@ -348,7 +348,10 @@ html[data-bs-theme="dark"] {
  // Scheme-scoped overrides are more specific and still win when a colour scheme is active.
  a {
  color: $dark-primary;
- &:hover { color: $dark-primary; }
+ // Only non-button links: Bootstrap's button variants set their own hover colours
+ // (`.btn-outline-primary` is white on the primary fill), and a blanket `a:hover`
+ // would override them with the dark primary (2.10:1 on the fill, below AA).
+ &:not(.btn):hover { color: $dark-primary; }
  }
 
  #dark-toggle {
