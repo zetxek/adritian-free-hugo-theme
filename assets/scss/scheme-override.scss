@@ -145,6 +145,9 @@ html[data-bs-theme="dark"][data-color-scheme="{{ .name }}"] {
   --bs-link-hover-color: #{$dark-primary};
   --bs-link-hover-color-rgb: #{red($dark-primary)}, #{green($dark-primary)}, #{blue($dark-primary)};
 
+  // Base link color follows the dark primary too: the light-scoped `a { color: $base-color }`
+  // above would otherwise keep the light primary in dark mode (below AA on the dark surfaces).
+  a { color: $dark-primary; }
   a:hover { color: $dark-primary; }
 
   .btn:focus-visible { box-shadow: 0 0 0 0.2rem rgba($dark-primary, 0.7); }
