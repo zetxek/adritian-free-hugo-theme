@@ -356,4 +356,33 @@ test.describe('Button hover contrast in dark mode', () => {
  expect(hovered, 'outline button contrast on hover (dark)').not.toBeNull();
  expect(hovered as number, 'outline button contrast on hover (dark)').toBeGreaterThanOrEqual(4.5);
  });
+
+ for (const scheme of ['default', 'ocean']) {
+ test(`outline and primary buttons clear AA — dark + ${scheme} scheme`, async ({ page }) => {
+ await page.addInitScript((s) => {
+ try {
+ localStorage.setItem('theme', 'dark');
+ localStorage.setItem('colorScheme', s);
+ } catch (e) { /* ignore */ }
+ }, scheme);
+ await page.goto(`${BASE_URL}/projects/radity-finance-uikit/`);
+ await page.waitForTimeout(300);
+ expect(await page.evaluate(() => document.documentElement.getAttribute('data-bs-theme'))).toBe('dark');
+ expect(await page.evaluate(() => document.documentElement.getAttribute('data-color-scheme'))).toBe(scheme);
+ // Count first so a missing button cannot pass as a no-op.
+ expect(await page.locator('a.btn-outline-primary').count()).toBeGreaterThan(0);
+ expect(await page.locator('a.btn-primary').count()).toBeGreaterThan(0);
+ const outlineRest = await page.evaluate(measure, 'a.btn-outline-primary');
+ expect(outlineRest, `outline button contrast at rest (dark + ${scheme})`).not.toBeNull();
+ expect(outlineRest as number, `outline button contrast at rest (dark + ${scheme})`).toBeGreaterThanOrEqual(4.5);
+ const primaryRest = await page.evaluate(measure, 'a.btn-primary');
+ expect(primaryRest, `primary button contrast at rest (dark + ${scheme})`).not.toBeNull();
+ expect(primaryRest as number, `primary button contrast at rest (dark + ${scheme})`).toBeGreaterThanOrEqual(4.5);
+ await page.locator('a.btn-outline-primary').first().hover();
+ await page.waitForTimeout(200);
+ const hovered = await page.evaluate(measure, 'a.btn-outline-primary');
+ expect(hovered, `outline button contrast on hover (dark + ${scheme})`).not.toBeNull();
+ expect(hovered as number, `outline button contrast on hover (dark + ${scheme})`).toBeGreaterThanOrEqual(4.5);
+ });
+ }
 });

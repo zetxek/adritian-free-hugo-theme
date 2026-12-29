@@ -19,10 +19,12 @@ $dark-primary: {{ .scheme.dark }};
   --bs-link-hover-color: #{darken($base-color, 15%)};
   --bs-link-hover-color-rgb: #{red(darken($base-color, 15%))}, #{green(darken($base-color, 15%))}, #{blue(darken($base-color, 15%))};
 
-  // Global link color
-  a {
-    color: $base-color;
-    &:hover { color: darken($base-color, 15%); }
+  // Global link color — buttons excluded: this selector out-ranks Bootstrap's
+  // `.btn-*` rules and the theme's button blocks, so leaving `.btn` in would
+  // repaint every button's text with the scheme colour instead of its variant's.
+  a:not(.btn) {
+  color: $base-color;
+  &:hover { color: darken($base-color, 15%); }
   }
 
   // Navbar brand
@@ -147,8 +149,17 @@ html[data-bs-theme="dark"][data-color-scheme="{{ .name }}"] {
 
   // Base link color follows the dark primary too: the light-scoped `a { color: $base-color }`
   // above would otherwise keep the light primary in dark mode (below AA on the dark surfaces).
-  a { color: $dark-primary; }
-  a:hover { color: $dark-primary; }
+  // Buttons are excluded: this rule is more specific (two attribute selectors + the
+  // element) than Bootstrap's own `.btn-*` rules and the theme's dark-mode button
+  // colours, so leaving `.btn` in would repaint every button's text with the dark
+  // primary — 2.47:1 on `.btn-primary`'s white fill and 2.10:1 on
+  // `.btn-outline-primary`'s hover fill, both below AA. Variant colours come from
+  // Bootstrap's `--bs-btn-*` tokens / the dark-mode button blocks instead.
+  a:not(.btn) { color: $dark-primary; }
+  a:not(.btn):hover { color: $dark-primary; }
+  // Outline buttons keep the dark primary at rest: Bootstrap's default
+  // `--bs-btn-color` is the *light* primary (3.42:1 on the dark surface).
+  .btn-outline-primary { --bs-btn-color: #{$dark-primary}; }
 
   .btn:focus-visible { box-shadow: 0 0 0 0.2rem rgba($dark-primary, 0.7); }
   a:focus-visible,
