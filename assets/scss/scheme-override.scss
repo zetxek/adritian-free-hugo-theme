@@ -179,12 +179,17 @@ html[data-bs-theme="dark"][data-color-scheme="{{ .name }}"] {
   .experience__company { color: $dark-primary; }
   .skill-bar-fill { background-color: $dark-primary; }
 
-  // Experience hover effect
+  // Experience highlight (hover / current page). This paints a *background*
+  // under white text (`.experience.selected a .experience__date|__title|__company`
+  // are forced to white), so it must use the scheme's dark-surface primary —
+  // `$base-color` — exactly like the light block above. `$dark-primary` is the
+  // light-tinted primary meant for text on dark surfaces: as a fill it gives
+  // white-on-#66b2a9 = 2.47:1 (default), below the 4.5:1 AA floor.
   .experience:hover a,
   .experience.selected a,
   .experience a:hover,
   .experience a:active {
-    background-color: $dark-primary;
+  background-color: $base-color;
   }
 
   .taxonomy-count {
