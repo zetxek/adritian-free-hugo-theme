@@ -451,3 +451,62 @@ test.describe('Experience card highlight contrast in dark mode', () => {
  });
  }
 });
+
+test.describe('Navbar brand contrast in dark mode', () => {
+ // The light scheme block paints `.header .navbar-brand span:first-child` with
+ // `$base-color`, and the dark block used to leave that in place — i.e. the
+ // *light* scheme primary on the #181818 navbar. Measured on the exampleSite
+ // (32.9px / 900 = large text, 3:1 floor): ocean #1a6b8a = 2.97:1 and midnight
+ // #3f3d99 = 1.98:1, both below the floor, while default, forest, rose, slate
+ // and warm happened to clear it. The dark block now repaints the brand with
+ // the same light-tinted `$dark-primary` the links use.
+ const measureBrand = (selector: string) => {
+  const parse = (str: string) => {
+   const m = str.match(/rgba?\(([^)]+)\)/);
+   if (!m) return null;
+   const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+   return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+  };
+  const ch = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const lum = (c: any) => 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+  const blend = (f: any, b: any) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
+  const el = document.querySelector(selector) as HTMLElement | null;
+  if (!el) return null;
+  const cs = getComputedStyle(el);
+  const fg = parse(cs.color) as any;
+  fg.a *= parseFloat(cs.opacity);
+  const layers: any[] = [];
+  for (let n: any = el; n && n.nodeType === 1; n = n.parentElement) {
+   const c = parse(getComputedStyle(n).backgroundColor);
+   if (!c || c.a === 0) continue;
+   layers.push(c);
+   if (c.a === 1) break;
+  }
+  const bg = layers.reverse().reduce((b, l) => blend(l, b), { r: 255, g: 255, b: 255, a: 1 });
+  const ink = blend(fg, bg);
+  const [hi, lo] = [lum(ink), lum(bg)].sort((x, y) => y - x);
+  return Math.round(((hi + 0.05) / (lo + 0.05)) * 1000) / 1000;
+ };
+
+ const BRAND = '.header .navbar-brand span:first-child';
+
+ for (const scheme of ['default', 'ocean', 'midnight']) {
+  test(`navbar brand clears AA — dark + ${scheme} scheme`, async ({ page }) => {
+   await page.addInitScript((s) => {
+    try {
+     localStorage.setItem('theme', 'dark');
+     localStorage.setItem('colorScheme', s);
+    } catch (e) { /* ignore */ }
+   }, scheme);
+   await page.goto(`${BASE_URL}/`);
+   await page.waitForTimeout(300);
+   expect(await page.evaluate(() => document.documentElement.getAttribute('data-bs-theme'))).toBe('dark');
+   expect(await page.evaluate(() => document.documentElement.getAttribute('data-color-scheme'))).toBe(scheme);
+   // Count first so a missing brand cannot pass as a no-op.
+   expect(await page.locator(BRAND).count(), `count of ${BRAND}`).toBeGreaterThan(0);
+   const ratio = await page.evaluate(measureBrand, BRAND);
+   expect(ratio, `brand contrast in dark + ${scheme}`).not.toBeNull();
+   expect(ratio as number, `brand contrast in dark + ${scheme}`).toBeGreaterThanOrEqual(4.5);
+  });
+ }
+});

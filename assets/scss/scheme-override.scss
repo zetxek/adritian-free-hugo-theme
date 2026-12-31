@@ -161,6 +161,14 @@ html[data-bs-theme="dark"][data-color-scheme="{{ .name }}"] {
   // `--bs-btn-color` is the *light* primary (3.42:1 on the dark surface).
   .btn-outline-primary { --bs-btn-color: #{$dark-primary}; }
 
+ // Navbar brand: the light block above paints it with $base-color and the dark
+ // block left that in place, so the *light* primary stayed on the #181818 navbar.
+ // Measured on the exampleSite (32.9px / 900 = large text, 3:1 floor): ocean
+ // #1a6b8a = 2.97:1 and midnight #3f3d99 = 1.98:1 — both below the floor — while
+ // default, forest, rose, slate and warm happened to clear it. Repaint with the
+ // same light-tinted primary the links use above.
+ .header .navbar-brand span:first-child { color: $dark-primary; }
+
   .btn:focus-visible { box-shadow: 0 0 0 0.2rem rgba($dark-primary, 0.7); }
   a:focus-visible,
   button:not(.btn):focus-visible,
