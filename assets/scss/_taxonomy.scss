@@ -350,9 +350,13 @@
       }
     }
 
+    // The count badge is white text on a fill (the base rule sets `color: $white`), so
+    // the fill must be the dark-surface primary `$base-color`, not the light-tinted
+    // `$dark-primary` meant for text on dark surfaces: white on #66b2a9 is 2.47:1,
+    // below the 4.5:1 AA floor for its 14px/600 text.
     .taxonomy-count {
-      background-color: $dark-primary;
-      border-color: $dark-primary;
+      background-color: $base-color;
+      border-color: $base-color;
     }
 
     .category-card {

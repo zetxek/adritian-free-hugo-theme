@@ -200,9 +200,13 @@ html[data-bs-theme="dark"][data-color-scheme="{{ .name }}"] {
   background-color: $base-color;
   }
 
+  // Count badge: white text on a fill, the same shape as the experience
+  // highlight above: `$dark-primary` as a fill gives white-on-tint (2.47:1
+  // default, 2.30 ocean, 2.06 warm), below the 4.5:1 AA floor, so use the
+  // surface primary `$base-color` like the light block.
   .taxonomy-count {
-    background-color: $dark-primary;
-    border-color: $dark-primary;
+    background-color: $base-color;
+    border-color: $base-color;
   }
   .tag-link {
     color: $dark-primary;
